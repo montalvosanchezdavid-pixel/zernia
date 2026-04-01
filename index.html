@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reino de Zernia</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8d08a;
+    --gold-dim: #7a6030;
+    --dark: #0a0a0f;
+    --dark2: #111118;
+    --dark3: #1a1a28;
+    --dark4: #22223a;
+    --text: #d4c8a8;
+    --text-dim: #8a7e60;
+    --accent: #4a6fa5;
+    --accent2: #7a3f2a;
+    --border: rgba(201,168,76,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'EB Garamond', serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 0 3rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(to bottom, rgba(10,10,15,0.98), transparent);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--gold); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    padding: 2rem;
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 60%, rgba(74,111,165,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 20% 80%, rgba(122,63,42,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 80% 20%, rgba(201,168,76,0.04) 0%, transparent 60%),
+      var(--dark);
+  }
+
+  .hero-ornament {
+    width: 1px;
+    height: 80px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    margin-bottom: 2rem;
+    animation: fadeIn 1.5s ease;
+  }
+
+  .hero-subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    animation: fadeUp 1s ease 0.2s both;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(3rem, 10vw, 7rem);
+    color: var(--gold-light);
+    line-height: 0.9;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 0 80px rgba(201,168,76,0.3), 0 2px 4px rgba(0,0,0,0.8);
+    animation: fadeUp 1s ease 0.4s both;
+  }
+
+  .hero-lema {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.3em;
+    color: var(--text-dim);
+    font-style: italic;
+    margin-bottom: 2rem;
+    animation: fadeUp 1s ease 0.6s both;
+  }
+
+  .hero-desc {
+    max-width: 560px;
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: var(--text);
+    margin-bottom: 3rem;
+    animation: fadeUp 1s ease 0.8s both;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    animation: fadeUp 1s ease 1s both;
+  }
+
+  .btn {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.9rem 2rem;
+    border: 1px solid var(--gold);
+    text-decoration: none;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--dark);
+  }
+
+  .btn-primary:hover {
+    background: var(--gold-light);
+    box-shadow: 0 0 30px rgba(201,168,76,0.3);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--gold);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(201,168,76,0.1);
+  }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    animation: fadeIn 2s ease 1.5s both;
+  }
+
+  .hero-scroll span {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--gold-dim), transparent);
+    animation: scrollPulse 2s ease infinite;
+  }
+
+  /* DIVIDER */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0 3rem;
+    margin: 0 auto;
+    max-width: 900px;
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-dim), transparent);
+  }
+
+  .divider-diamond {
+    width: 8px;
+    height: 8px;
+    background: var(--gold);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 6rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .section-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    color: var(--gold-light);
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+  }
+
+  .section-text {
+    font-size: 1.1rem;
+    line-height: 1.9;
+    color: var(--text);
+    max-width: 680px;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: var(--dark3);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+  }
+
+  .stat-item {
+    text-align: center;
+    padding: 1rem;
+    border-right: 1px solid var(--border);
+  }
+
+  .stat-item:last-child { border-right: none; }
+
+  .stat-number {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 2rem;
+    color: var(--gold);
+    display: block;
+  }
+
+  .stat-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 0.3rem;
+    display: block;
+  }
+
+  /* MAP SECTION */
+  .map-section {
+    padding: 6rem 2rem;
+    background: var(--dark2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .map-section-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  /* NEW: image map container + side panel */
+  .map-container {
+    position: relative;
+    margin-top: 3rem;
+    display: flex;
+    gap: 2rem;
+    align-items: flex-start;
+  }
+
+  .map-img-wrap {
+    flex: 1;
+    position: relative;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: #0a0810;
+  }
+
+  .map-img-wrap img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Hotspot dots */
+  .map-hotspot {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    z-index: 10;
+  }
+
+  .map-hotspot-dot {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: rgba(201,168,76,0.75);
+    border: 2px solid var(--gold);
+    box-shadow: 0 0 10px rgba(201,168,76,0.6);
+    transition: all 0.25s;
+    position: relative;
+  }
+
+  /* Pulse ring */
+  .map-hotspot-dot::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(201,168,76,0.5);
+    animation: hs-pulse 2s ease infinite;
+  }
+
+  .map-hotspot:hover .map-hotspot-dot,
+  .map-hotspot.active .map-hotspot-dot {
+    background: var(--gold);
+    box-shadow: 0 0 22px rgba(201,168,76,0.9);
+    transform: scale(1.3);
+  }
+
+  /* Tooltip on hover */
+  .map-hotspot-tip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10,10,15,0.95);
+    border: 1px solid var(--gold);
+    padding: 0.25rem 0.65rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .map-hotspot:hover .map-hotspot-tip { opacity: 1; }
+
+  @keyframes hs-pulse {
+    0%,100% { transform: scale(1);   opacity: 0.6; }
+    50%      { transform: scale(1.6); opacity: 0; }
+  }
+
+  /* INFO PANEL (right side) */
+  .map-info-panel {
+    width: 300px;
+    flex-shrink: 0;
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    min-height: 500px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .map-info-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+  }
+
+  .map-info-placeholder {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 1rem;
+    opacity: 0.4;
+  }
+
+  .map-info-placeholder .ph-icon { font-size: 2rem; }
+
+  .map-info-placeholder p {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .region-info { display: none; }
+  .region-info.active { display: block; animation: fadeUp 0.35s ease both; }
+
+  .region-info-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.3rem;
+    color: var(--gold-light);
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+
+  .region-info-type {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+
+  .region-info-desc {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+  }
+
+  .region-info-stats { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .region-stat {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+
+  .region-stat-label {
+    color: var(--text-dim);
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .region-stat-value { color: var(--gold-light); }
+
+  @media (max-width: 900px) {
+    .map-container { flex-direction: column; }
+    .map-info-panel { width: 100%; min-height: auto; }
+  }
+
+  /* REGIONES GRID */
+  .regions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .region-card {
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    position: relative;
+    transition: all 0.3s;
+    overflow: hidden;
+  }
+
+  .region-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, transparent, var(--gold-dim), transparent);
+    transition: all 0.3s;
+  }
+
+  .region-card:hover {
+    border-color: rgba(201,168,76,0.4);
+    transform: translateY(-2px);
+  }
+
+  .region-card:hover::before {
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+  }
+
+  .region-card-number {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 2.5rem;
+    color: rgba(201,168,76,0.1);
+    position: absolute;
+    top: 1rem;
+    right: 1.5rem;
+    line-height: 1;
+  }
+
+  .region-card-type {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .region-card-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    color: var(--gold-light);
+    margin-bottom: 1rem;
+  }
+
+  .region-card-desc {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--text-dim);
+  }
+
+  /* GOBIERNO SECTION */
+  .gobierno-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+
+  .ministerio-card {
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+    transition: all 0.3s;
+  }
+
+  .ministerio-card:hover {
+    border-color: rgba(201,168,76,0.4);
+    background: var(--dark4);
+  }
+
+  .ministerio-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  .ministerio-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    color: var(--gold-light);
+    margin-bottom: 0.5rem;
+  }
+
+  .ministerio-desc {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--text-dim);
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--dark2);
+    border-top: 1px solid var(--border);
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+
+  .footer-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.5rem;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .footer-lema {
+    font-style: italic;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    list-style: none;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .footer-links a {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  .footer-links a:hover { color: var(--gold); }
+
+  .footer-copy {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    opacity: 0.5;
+  }
+
+  /* COMING SOON BADGE */
+  .coming-soon-section {
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    padding: 3rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    margin-top: 4rem;
+  }
+
+  .coming-soon-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(74,111,165,0.08) 0%, transparent 70%);
+  }
+
+  .coming-soon-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.5rem;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    position: relative;
+  }
+
+  .coming-soon-desc {
+    font-size: 1rem;
+    color: var(--text-dim);
+    max-width: 500px;
+    margin: 0 auto 2rem;
+    line-height: 1.7;
+    position: relative;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 0 1.5rem; }
+    .nav-links { display: none; }
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    .stat-item:nth-child(2) { border-right: none; }
+    .map-container { flex-direction: column; }
+    .map-info-panel { width: 100%; min-height: 250px; }
+  }
+</style>
+<style>
+  /* VIDEO HERO */
+  .video-hero {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background: var(--dark);
+  }
+
+  .video-hero video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.82;
+  }
+
+  .video-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom,
+      rgba(10,10,15,0.25) 0%,
+      rgba(10,10,15,0.1) 40%,
+      rgba(10,10,15,0.75) 80%,
+      rgba(10,10,15,1) 100%
+    );
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 4rem;
+    text-align: center;
+    z-index: 2;
+  }
+
+  .video-hero-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+    animation: fadeUp 1.2s ease 0.5s both;
+  }
+
+  .video-hero-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(2rem, 6vw, 4rem);
+    color: var(--gold-light);
+    text-shadow: 0 0 60px rgba(201,168,76,0.4), 0 2px 8px rgba(0,0,0,0.9);
+    margin-bottom: 0.4rem;
+    animation: fadeUp 1.2s ease 0.7s both;
+  }
+
+  .video-hero-sub {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.3em;
+    color: var(--text-dim);
+    font-style: italic;
+    margin-bottom: 2rem;
+    animation: fadeUp 1.2s ease 0.9s both;
+  }
+
+  .video-hero-scroll {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    animation: fadeIn 2s ease 1.5s both;
+  }
+
+  .video-hero-scroll span {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  /* EMBASSY IMAGE SLIDER */
+  .embassy-section {
+    padding: 6rem 2rem;
+    background: var(--dark2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .embassy-inner { max-width: 1100px; margin: 0 auto; }
+  .embassy-slider { position: relative; margin-top: 3rem; overflow: hidden; border: 1px solid var(--border); }
+  .embassy-track { display: flex; transition: transform 0.6s cubic-bezier(0.25,0.46,0.45,0.94); }
+  .embassy-slide { min-width: 100%; position: relative; }
+  .embassy-slide img { width: 100%; height: 520px; object-fit: cover; display: block; filter: saturate(0.9) contrast(1.05); }
+  .embassy-slide-caption {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(to top, rgba(10,10,15,0.95) 0%, rgba(10,10,15,0.4) 60%, transparent 100%);
+    padding: 2.5rem 2rem 2rem;
+  }
+  .embassy-caption-label { font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.35em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:0.4rem; }
+  .embassy-caption-title { font-family:'Cinzel Decorative',serif; font-size:1.3rem; color:var(--gold-light); text-shadow:0 2px 8px rgba(0,0,0,0.8); }
+  .embassy-btn {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: rgba(10,10,15,0.7); border: 1px solid rgba(201,168,76,0.4);
+    color: var(--gold); width: 48px; height: 48px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1.2rem; transition: all 0.3s; z-index: 10;
+  }
+  .embassy-btn:hover { background: rgba(201,168,76,0.2); border-color: var(--gold); }
+  .embassy-btn-prev { left: 1rem; }
+  .embassy-btn-next { right: 1rem; }
+  .embassy-dots { display:flex; justify-content:center; gap:0.7rem; margin-top:1.5rem; }
+  .embassy-dot { width:8px; height:8px; background:rgba(201,168,76,0.25); border:1px solid rgba(201,168,76,0.4); transform:rotate(45deg); cursor:pointer; transition:all 0.3s; }
+  .embassy-dot.active { background:var(--gold); box-shadow:0 0 8px rgba(201,168,76,0.5); }
+  .embassy-counter { font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:0.2em; color:var(--text-dim); text-align:center; margin-top:0.8rem; }
+
+  /* ── UNIRSE A ZERNIA ── */
+  .join-section {
+    padding: 6rem 2rem;
+    background: var(--dark);
+    border-top: 1px solid var(--border);
+  }
+  .join-inner { max-width: 1100px; margin: 0 auto; }
+
+  .join-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    margin-top: 3rem;
+    align-items: start;
+  }
+
+  .join-img-wrap {
+    position: relative;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .join-img-wrap img {
+    width: 100%; height: auto; display: block;
+    filter: saturate(0.95);
+    transition: transform 0.5s ease;
+  }
+  .join-img-wrap:hover img { transform: scale(1.03); }
+  .join-img-wrap::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.05) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .join-content { display: flex; flex-direction: column; gap: 2rem; }
+
+  .join-price-box {
+    background: var(--dark3);
+    border: 1px solid rgba(201,168,76,0.35);
+    padding: 1.5rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .join-price-box::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+  }
+  .join-price-label {
+    font-family: 'Cinzel', serif; font-size: 0.62rem;
+    letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--text-dim); display: block; margin-bottom: 0.5rem;
+  }
+  .join-price-amount {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 2.2rem; color: var(--gold);
+    text-shadow: 0 0 30px rgba(201,168,76,0.3);
+  }
+  .join-price-sub {
+    font-size: 0.85rem; color: var(--text-dim);
+    margin-top: 0.3rem; font-style: italic;
+  }
+
+  .join-steps { display: flex; flex-direction: column; gap: 1rem; }
+  .join-step {
+    display: flex; gap: 1rem; align-items: flex-start;
+    padding: 1rem 1.2rem;
+    background: var(--dark3); border: 1px solid var(--border);
+    transition: border-color 0.3s;
+  }
+  .join-step:hover { border-color: rgba(201,168,76,0.35); }
+  .join-step-num {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem; color: var(--gold);
+    flex-shrink: 0; width: 28px; text-align: center; margin-top: 2px;
+  }
+  .join-step-text { font-size: 0.92rem; line-height: 1.7; color: var(--text); }
+  .join-step-text strong {
+    font-family: 'Cinzel', serif; font-size: 0.78rem;
+    letter-spacing: 0.08em; color: var(--gold-light);
+    display: block; margin-bottom: 0.2rem; text-transform: uppercase;
+  }
+
+  .join-rules { margin-top: 0.5rem; }
+  .join-rules-title {
+    font-family: 'Cinzel', serif; font-size: 0.72rem;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1.2rem; display: flex;
+    align-items: center; gap: 0.8rem;
+  }
+  .join-rules-title::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(to right, var(--gold-dim), transparent);
+  }
+  .join-rules-grid {
+    display: flex; flex-direction: column; gap: 0.6rem;
+  }
+  .join-rule {
+    display: flex; align-items: flex-start; gap: 1rem;
+    padding: 0.9rem 1.1rem;
+    background: rgba(201,168,76,0.03);
+    border: 1px solid rgba(201,168,76,0.12);
+    border-left: 3px solid rgba(201,168,76,0.4);
+    font-size: 0.88rem; line-height: 1.6; color: var(--text);
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .join-rule:hover {
+    background: rgba(201,168,76,0.06);
+    border-left-color: var(--gold);
+  }
+  .join-rule-num {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.75rem; color: var(--gold);
+    flex-shrink: 0; width: 18px; margin-top: 1px;
+    opacity: 0.7;
+  }
+
+  @media (max-width: 768px) {
+    .join-layout { grid-template-columns: 1fr; }
+  }
+
+  /* ── SECCIÓN FOTOS ── */
+  .photos-section {
+    padding: 6rem 2rem;
+    background: var(--dark2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .photos-inner { max-width: 1100px; margin: 0 auto; }
+
+  /* Santa Isabel */
+  .santa-isabel-layout {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 3rem;
+    margin-top: 3rem;
+    align-items: center;
+  }
+  .santa-isabel-img {
+    border: 1px solid var(--border); overflow: hidden; position: relative;
+  }
+  .santa-isabel-img img {
+    width: 100%; height: auto; display: block;
+    filter: saturate(0.9) brightness(0.95);
+    transition: transform 0.5s ease;
+  }
+  .santa-isabel-img:hover img { transform: scale(1.03); }
+  .santa-isabel-img::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 40%;
+    background: linear-gradient(to top, rgba(10,10,15,0.6), transparent);
+    pointer-events: none;
+  }
+  .santa-info { display: flex; flex-direction: column; gap: 1.5rem; }
+  .santa-quote {
+    border-left: 2px solid var(--gold);
+    padding: 1rem 1.5rem;
+    font-style: italic; font-size: 1.1rem;
+    line-height: 1.8; color: var(--text-dim);
+  }
+  .santa-facts { display: flex; flex-direction: column; gap: 0.4rem; }
+  .santa-fact {
+    display: flex; justify-content: space-between;
+    padding: 0.4rem 0; border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+  .santa-fact-label {
+    font-family: 'Cinzel', serif; font-size: 0.62rem;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim);
+  }
+  .santa-fact-value { color: var(--gold-light); }
+
+  @media (max-width: 768px) {
+    .santa-isabel-layout { grid-template-columns: 1fr; }
+  }
+
+  /* Capital de noche slider */
+  .night-slider-wrap { position: relative; margin-top: 3rem; overflow: hidden; border: 1px solid var(--border); }
+  .night-track { display: flex; transition: transform 0.65s cubic-bezier(0.25,0.46,0.45,0.94); }
+  .night-slide { min-width: 100%; position: relative; }
+  .night-slide img { width: 100%; height: 520px; object-fit: cover; display: block; }
+  .night-caption {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(to top, rgba(10,10,15,0.95) 0%, rgba(10,10,15,0.3) 60%, transparent 100%);
+    padding: 2.5rem 2rem 2rem;
+  }
+  .night-caption-label {
+    font-family: 'Cinzel', serif; font-size: 0.62rem;
+    letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--gold); display: block; margin-bottom: 0.4rem;
+  }
+  .night-caption-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.3rem; color: var(--gold-light);
+    text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+  }
+  .night-caption-desc {
+    font-size: 0.92rem; color: var(--text); margin-top: 0.5rem;
+    max-width: 600px; line-height: 1.6;
+  }
+  .night-btn {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: rgba(10,10,15,0.7); border: 1px solid rgba(201,168,76,0.4);
+    color: var(--gold); width: 48px; height: 48px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 1.2rem; transition: all 0.3s; z-index: 10;
+  }
+  .night-btn:hover { background: rgba(201,168,76,0.2); border-color: var(--gold); }
+  .night-btn-prev { left: 1rem; }
+  .night-btn-next { right: 1rem; }
+  .night-dots { display:flex; justify-content:center; gap:0.7rem; margin-top:1.2rem; }
+  .night-dot {
+    width:8px; height:8px; background:rgba(201,168,76,0.25);
+    border:1px solid rgba(201,168,76,0.4); transform:rotate(45deg);
+    cursor:pointer; transition:all 0.3s;
+  }
+  .night-dot.active { background:var(--gold); box-shadow:0 0 8px rgba(201,168,76,0.5); }
+
+  .photos-divider {
+    margin: 4rem 0;
+    display: flex; align-items: center; gap: 1.5rem;
+  }
+  .photos-divider-line { flex:1; height:1px; background:linear-gradient(to right, transparent, var(--gold-dim), transparent); }
+  .photos-divider-diamond { width:8px; height:8px; background:var(--gold); transform:rotate(45deg); flex-shrink:0; }
+
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#inicio" class="nav-logo">Zernia</a>
+  <ul class="nav-links">
+    <li><a href="#inicio">Inicio</a></li>
+    <li><a href="#mapa">Mapa</a></li>
+    <li><a href="#regiones">Regiones</a></li>
+    <li><a href="#embajadas">Embajadas</a></li>
+    <li><a href="#unirse">Unirse</a></li>
+    <li><a href="#fotos">Fotos</a></li>
+    <li><a href="#gobierno">Gobierno</a></li>
+    <li><a href="login.html" class="btn btn-secondary" style="padding:0.4rem 1rem; font-size:0.65rem;">Zona Jugadores</a></li>
+  </ul>
+</nav>
+
+<!-- VIDEO HERO -->
+<div class="video-hero" id="inicio">
+  <video autoplay muted loop playsinline>
+    <source src="video-palacio.mp4" type="video/mp4">
+  </video>
+  <div class="video-hero-overlay">
+    <span class="video-hero-label">Reino de Hobba — Rol oficial</span>
+    <h2 class="video-hero-title">Palacio de Zernia</h2>
+    <p class="video-hero-sub">Nueva Victoria · La Capitolia</p>
+    <div class="video-hero-scroll">
+      <span>Descender</span>
+      <div class="scroll-line"></div>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-ornament"></div>
+  <span class="hero-subtitle">Reino de Hobba — Rol oficial</span>
+  <h1 class="hero-title">Zernia</h1>
+  <p class="hero-lema">«Una grande y fuerte»</p>
+  <p class="hero-desc">
+    Un reino soberano reconocido en Hobba, gobernado por una monarquía parlamentaria. Siete regiones, una historia milenaria y una sociedad viva que tú puedes moldear.
+  </p>
+  <div class="hero-cta">
+    <a href="#mapa" class="btn btn-primary">Explorar el mapa</a>
+    <a href="#regiones" class="btn btn-secondary">Conocer Zernia</a>
+  </div>
+  <div class="hero-scroll">
+    <span>Descubrir</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <span class="stat-number">7</span>
+    <span class="stat-label">Regiones</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number">4.633</span>
+    <span class="stat-label">km² de territorio</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number">8</span>
+    <span class="stat-label">Ministerios</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-number">3×</span>
+    <span class="stat-label">Elecciones al año</span>
+  </div>
+</div>
+
+<!-- MAPA -->
+<div class="map-section" id="mapa">
+  <div class="map-section-inner">
+    <span class="section-label">Geografía</span>
+    <h2 class="section-title">Mapa del Reino</h2>
+    <p class="section-text">Zernia es un archipiélago situado en el Mar de Karel. Sus siete regiones, conocidas como "los siete reinos", albergan paisajes únicos: desde las altas montañas de Nortia hasta las islas independientes de Okham. Haz clic en una región para descubrir su historia.</p>
+
+    <div class="map-container">
+
+      <!-- IMAGEN REAL DEL MAPA CON HOTSPOTS -->
+      <div class="map-img-wrap">
+        <img src="mapa.png" alt="Mapa del Reino de Zernia" id="map-img">
+
+        <!-- Hotspots: left% top% calibrados sobre mapa.png (893x1010px aprox) -->
+        <!-- NORTIA: montañas norte, centro superior -->
+        <div class="map-hotspot" style="left:42%;top:22%;" onclick="selectRegion('nortia')" id="hs-nortia">
+          <div class="map-hotspot-dot"></div>
+          <span class="map-hotspot-tip">Nortia</span>
+        </div>
+
+        <!-- LA CAPITOLIA: zona verde oeste -->
+        <div class="map-hotspot" style="left:18%;top:50%;" onclick="selectRegion('capitolia')" id="hs-capitolia">
+          <div class="map-hotspot-dot"></div>
+          <span class="map-hotspot-tip">La Capitolia</span>
+        </div>
+
+        <!-- EL CENTRO / CIUDAD DE ZERNIA: centro del mapa -->
+        <div class="map-hotspot" style="left:44%;top:46%;" onclick="selectRegion('centro')" id="hs-centro">
+          <div class="map-hotspot-dot"></div>
+          <span class="map-hotspot-tip">El Centro</span>
+        </div>
+
+        <!-- RIVERA: zona este-centro -->
+        <div class="map-hotspot" style="left:56%;top:46%;" onclick="selectRegion('rivera')" id="hs-rivera">
+          <div class="map-hotspot-dot"></div>
+          <span class="map-hotspot-tip">Rivera</span>
+        </div>
+
+        <!-- JOSÉ OBRERO: zona ciudad este, edificios altos -->
+        <div class="map-hotspot" style="left:72%;top:36%;" onclick="selectRegion('joseo')" id="hs-joseo">
+          <div class="map-hotspot-dot"></div>
+          <span class="map-hotspot-tip">José Obrero</span>
+        </div>
+
+        <!-- OKHAM: zona sur-centro, estilo parisino -->
+        <div class="map-hotspot" style="left:37%;top:68%;" onclick="selectRegion('okham')" id="hs-okham">
+          <div class="map-hotspot-dot"></div>
+          <span class="map-hotspot-tip">Okham</span>
+        </div>
+
+        <!-- ASURIA: zona desierto este -->
+        <div class="map-hotspot" style="left:63%;top:64%;" onclick="selectRegion('asuria')" id="hs-asuria">
+          <div class="map-hotspot-dot"></div>
+          <span class="map-hotspot-tip">Asuria</span>
+        </div>
+
+      </div><!-- end map-img-wrap -->
+
+      <!-- INFO PANEL -->
+      <div class="map-info-panel" id="map-info-panel">
+        <div class="map-info-placeholder" id="map-placeholder">
+          <div class="ph-icon">🗺️</div>
+          <p>Selecciona una región en el mapa</p>
+        </div>
+
+        <div class="region-info" id="info-nortia">
+          <div class="region-info-name">Región de Nortia</div>
+          <span class="region-info-type">República autónoma integrada</span>
+          <p class="region-info-desc">Inexpugnable durante siglos gracias a sus altas montañas, Nortia fue una república independiente antes de unirse voluntariamente al reino. El Monte Blanco, su punto más alto con 751 msn, domina el paisaje del norte.</p>
+          <div class="region-info-stats">
+            <div class="region-stat"><span class="region-stat-label">Superficie</span><span class="region-stat-value">990 km²</span></div>
+            <div class="region-stat"><span class="region-stat-label">Tipo</span><span class="region-stat-value">Región montañosa</span></div>
+            <div class="region-stat"><span class="region-stat-label">Capital</span><span class="region-stat-value">Nortia</span></div>
+          </div>
+        </div>
+
+        <div class="region-info" id="info-capitolia">
+          <div class="region-info-name">Principado de La Capitolia</div>
+          <span class="region-info-type">Principado histórico — Casa Real Spears</span>
+          <p class="region-info-desc">Joya histórica en la línea costera oeste. Cuna de la familia real Spears, alberga el Palacio Real, el Hospital y el Ministerio. Cuenta con el Bosque de Pradosverdes y la mayor reserva natural del reino.</p>
+          <div class="region-info-stats">
+            <div class="region-stat"><span class="region-stat-label">Superficie</span><span class="region-stat-value">624 km²</span></div>
+            <div class="region-stat"><span class="region-stat-label">Tipo</span><span class="region-stat-value">Costa oeste</span></div>
+            <div class="region-stat"><span class="region-stat-label">Reina</span><span class="region-stat-value">Victoria Spears</span></div>
+          </div>
+        </div>
+
+        <div class="region-info" id="info-centro">
+          <div class="region-info-name">El Centro</div>
+          <span class="region-info-type">Capital del Reino</span>
+          <p class="region-info-desc">La Ciudad de Zernia, capital del reino, fue creada por acuerdo entre las casas Croft y Spears para poner fin a los conflictos. Sede de la Presidencia, el Tribunal de Zernia y las principales instituciones.</p>
+          <div class="region-info-stats">
+            <div class="region-stat"><span class="region-stat-label">Superficie</span><span class="region-stat-value">21 km²</span></div>
+            <div class="region-stat"><span class="region-stat-label">Gobernada por</span><span class="region-stat-value">Presidencia</span></div>
+            <div class="region-stat"><span class="region-stat-label">Alcaldía</span><span class="region-stat-value">No existe</span></div>
+          </div>
+        </div>
+
+        <div class="region-info" id="info-rivera">
+          <div class="region-info-name">Región de Rivera</div>
+          <span class="region-info-type">Región interior — Sin salida al mar</span>
+          <p class="region-info-desc">Antaño reino independiente, fue invadida por La Capitolia. Atravesó una profunda crisis económica: el precio de la vivienda se desplomó y perdió el 20% de sus ciudadanos. Actualmente carga con el 90% de deuda.</p>
+          <div class="region-info-stats">
+            <div class="region-stat"><span class="region-stat-label">Superficie</span><span class="region-stat-value">209 km²</span></div>
+            <div class="region-stat"><span class="region-stat-label">Río</span><span class="region-stat-value">Río Rivera</span></div>
+            <div class="region-stat"><span class="region-stat-label">Estado</span><span class="region-stat-value">Zona pobre</span></div>
+          </div>
+        </div>
+
+        <div class="region-info" id="info-joseo">
+          <div class="region-info-name">Región de José Obrero</div>
+          <span class="region-info-type">Zona industrial y empresarial</span>
+          <p class="region-info-desc">Antigua colonia de Okham, luego anexionada a Rivera y Asuria. Tras años de independencia, se unió al reino. Hoy es una zona rica con gran variedad de empresas y buena infraestructura. Sede de Zero Enterprises y OZZA.</p>
+          <div class="region-info-stats">
+            <div class="region-stat"><span class="region-stat-label">Superficie</span><span class="region-stat-value">864 km²</span></div>
+            <div class="region-stat"><span class="region-stat-label">Estado</span><span class="region-stat-value">Zona próspera</span></div>
+            <div class="region-stat"><span class="region-stat-label">Empresas</span><span class="region-stat-value">ZE, OZZA, YIQ</span></div>
+          </div>
+        </div>
+
+        <div class="region-info" id="info-okham">
+          <div class="region-info-name">Condado de Okham</div>
+          <span class="region-info-type">Condado — Casa Croft</span>
+          <p class="region-info-desc">Antiguo reino derrotado por La Capitolia. La Casa Croft vive subyugada bajo la Casa Real. Cuenta con un puerto importante (Puerto de Okham) y unas islas con legislación propia al oeste.</p>
+          <div class="region-info-stats">
+            <div class="region-stat"><span class="region-stat-label">Superficie</span><span class="region-stat-value">913 km²</span></div>
+            <div class="region-stat"><span class="region-stat-label">Puerto</span><span class="region-stat-value">Puerto de Okham</span></div>
+            <div class="region-stat"><span class="region-stat-label">Casa noble</span><span class="region-stat-value">Casa Croft</span></div>
+          </div>
+        </div>
+
+        <div class="region-info" id="info-asuria">
+          <div class="region-info-name">Estado Autónomo de Asuria</div>
+          <span class="region-info-type">Confederación autónoma</span>
+          <p class="region-info-desc">Pertenece a Zernia pero no adopta todas sus leyes. Es el estado con menor bienestar y mayor criminalidad del reino. Los indígenas asureños son considerados marca distintiva de este territorio. No tiene alcaldía propia.</p>
+          <div class="region-info-stats">
+            <div class="region-stat"><span class="region-stat-label">Superficie</span><span class="region-stat-value">1.012 km²</span></div>
+            <div class="region-stat"><span class="region-stat-label">Tipo</span><span class="region-stat-value">Mayor región</span></div>
+            <div class="region-stat"><span class="region-stat-label">Alcaldía</span><span class="region-stat-value">No existe</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REGIONES -->
+<section id="regiones">
+  <span class="section-label">Los Siete Reinos</span>
+  <h2 class="section-title">Regiones de Zernia</h2>
+  <p class="section-text">Cada región conserva su identidad histórica y cultural, pero todas comparten rey, presidente y leyes fundamentales. Una unión forjada por la historia y mantenida por el derecho.</p>
+
+  <div class="regions-grid">
+    <div class="region-card">
+      <span class="region-card-number">I</span>
+      <span class="region-card-type">Principado · Casa Real Spears</span>
+      <div class="region-card-name">La Capitolia</div>
+      <p class="region-card-desc">Costa oeste, históricamente rica. Sede del Palacio Real, el Hospital y el Ministerio. Cuna de la monarquía zerniana.</p>
+    </div>
+    <div class="region-card">
+      <span class="region-card-number">II</span>
+      <span class="region-card-type">Región interior · Sin mar</span>
+      <div class="region-card-name">Rivera</div>
+      <p class="region-card-desc">Antigua república independiente. Atravesó una crisis profunda y hoy carga con una deuda del 90%. El Río Rivera la atraviesa de sur a norte.</p>
+    </div>
+    <div class="region-card">
+      <span class="region-card-number">III</span>
+      <span class="region-card-type">Condado · Casa Croft</span>
+      <div class="region-card-name">Okham</div>
+      <p class="region-card-desc">Sur del reino con acceso al mar. Puerto de Okham y las Islas de Okham, con legislación propia, conforman este antiguo reino.</p>
+    </div>
+    <div class="region-card">
+      <span class="region-card-number">IV</span>
+      <span class="region-card-type">Capital · Sede de la Presidencia</span>
+      <div class="region-card-name">El Centro</div>
+      <p class="region-card-desc">La ciudad más pequeña pero la más importante. Creada como territorio neutral por acuerdo entre Croft y Spears. Solo 21 km².</p>
+    </div>
+    <div class="region-card">
+      <span class="region-card-number">V</span>
+      <span class="region-card-type">Región montañosa · Antigua república</span>
+      <div class="region-card-name">Nortia</div>
+      <p class="region-card-desc">Altas montañas e inexpugnable historia republicana. El Monte Blanco, con 751 msn, es el punto más alto de Zernia.</p>
+    </div>
+    <div class="region-card">
+      <span class="region-card-number">VI</span>
+      <span class="region-card-type">Zona industrial · Próspera</span>
+      <div class="region-card-name">José Obrero</div>
+      <p class="region-card-desc">Antigua colonia que hoy lidera el tejido empresarial. Sede de Zero Enterprises, OZZA y YIQ Airways. Una de las zonas más ricas.</p>
+    </div>
+    <div class="region-card">
+      <span class="region-card-number">VII</span>
+      <span class="region-card-type">Estado autónomo · Indígenas asureños</span>
+      <div class="region-card-name">Asuria</div>
+      <p class="region-card-desc">La región más grande con leyes propias. Mayor índice de criminalidad y menor bienestar. Los indígenas asureños son su seña de identidad.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+
+<!-- GOBIERNO -->
+<section id="gobierno">
+  <span class="section-label">Instituciones</span>
+  <h2 class="section-title">Gobierno de Zernia</h2>
+  <p class="section-text">Zernia es una monarquía parlamentaria donde el rey reina pero no gobierna. El poder ejecutivo recae en el Presidente, el Ministerio y las Alcaldías. Las elecciones nacionales se celebran tres veces al año.</p>
+
+  <div class="gobierno-grid">
+    <div class="ministerio-card">
+      <span class="ministerio-icon">🏛️</span>
+      <div class="ministerio-name">Presidencia</div>
+      <p class="ministerio-desc">Máximo poder ejecutivo. Gestiona política interna y externa, nombra ministros y aprueba proyectos. Sede en El Centro.</p>
+    </div>
+    <div class="ministerio-card">
+      <span class="ministerio-icon">📚</span>
+      <div class="ministerio-name">Min. de Educación</div>
+      <p class="ministerio-desc">Gestiona la Universidad Pública de Zernia (UPZ) y la Vieja Escuela de Okham. Contrata al profesorado con fondos públicos.</p>
+    </div>
+    <div class="ministerio-card">
+      <span class="ministerio-icon">🏗️</span>
+      <div class="ministerio-name">Min. de Fomento</div>
+      <p class="ministerio-desc">Gestiona la empresa constructora nacional PROJECT y lleva a cabo las obras públicas del reino.</p>
+    </div>
+    <div class="ministerio-card">
+      <span class="ministerio-icon">💰</span>
+      <div class="ministerio-name">Min. de Economía</div>
+      <p class="ministerio-desc">Administra el Banco de Rivera (Cajazernia), cobra impuestos y gestiona los créditos del reino.</p>
+    </div>
+    <div class="ministerio-card">
+      <span class="ministerio-icon">⚖️</span>
+      <div class="ministerio-name">Min. de Justicia</div>
+      <p class="ministerio-desc">Juzga a los ciudadanos. Actúa como juez en asuntos civiles y como magistrado en el Tribunal de Zernia.</p>
+    </div>
+    <div class="ministerio-card">
+      <span class="ministerio-icon">🛡️</span>
+      <div class="ministerio-name">Min. de Defensa</div>
+      <p class="ministerio-desc">Gestiona el DSZ (Dpto. de Seguridad de Zernia). Puede iniciar conflictos, contratar policías y preparar al ejército.</p>
+    </div>
+    <div class="ministerio-card">
+      <span class="ministerio-icon">🌿</span>
+      <div class="ministerio-name">Min. de Medio Ambiente</div>
+      <p class="ministerio-desc">Garantiza la sostenibilidad medioambiental, las zonas verdes y las reservas naturales del reino.</p>
+    </div>
+    <div class="ministerio-card">
+      <span class="ministerio-icon">🎭</span>
+      <div class="ministerio-name">Min. de Cultura</div>
+      <p class="ministerio-desc">Promueve la cultura zerniana, los deportes y gestiona ZTV, la cadena pública más poderosa del reino.</p>
+    </div>
+    <div class="ministerio-card">
+      <span class="ministerio-icon">🏥</span>
+      <div class="ministerio-name">Min. de Sanidad</div>
+      <p class="ministerio-desc">Administra el Hospital de Capitolia y contrata al personal médico necesario para el reino.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+
+<!-- EMBAJADAS -->
+<div class="embassy-section" id="embajadas">
+  <div class="embassy-inner">
+    <span class="section-label">Diplomacia · Exterior</span>
+    <h2 class="section-title">El Papel de las Embajadas</h2>
+    <p class="section-text">Los embajadores de Zernia representan al reino ante otros reinos y territorios. Su labor es esencial para mantener relaciones diplomáticas, firmar tratados y defender los intereses zernianos en el exterior.</p>
+
+    <div class="embassy-slider" id="embassy-slider">
+      <div class="embassy-track" id="embassy-track">
+
+        <div class="embassy-slide">
+          <img src="embajada3.png" alt="El embajador sella un documento oficial">
+          <div class="embassy-slide-caption">
+            <span class="embassy-caption-label">Diplomacia · Documentos oficiales</span>
+            <div class="embassy-caption-title">El Sello de Zernia en el Exterior</div>
+          </div>
+        </div>
+
+        <div class="embassy-slide">
+          <img src="embajada2.png" alt="El embajador redacta correspondencia">
+          <div class="embassy-slide-caption">
+            <span class="embassy-caption-label">Diplomacia · Correspondencia real</span>
+            <div class="embassy-caption-title">Redactando en Nombre del Reino</div>
+          </div>
+        </div>
+
+        <div class="embassy-slide">
+          <img src="embajada1.png" alt="Sala de reuniones de la embajada">
+          <div class="embassy-slide-caption">
+            <span class="embassy-caption-label">Diplomacia · Sede exterior</span>
+            <div class="embassy-caption-title">La Sala de Reuniones de la Embajada</div>
+          </div>
+        </div>
+
+      </div>
+
+      <button class="embassy-btn embassy-btn-prev" onclick="embassySlide(-1)">&#8592;</button>
+      <button class="embassy-btn embassy-btn-next" onclick="embassySlide(1)">&#8594;</button>
+    </div>
+
+    <div class="embassy-dots" id="embassy-dots">
+      <span class="embassy-dot active" onclick="embassyGo(0)"></span>
+      <span class="embassy-dot" onclick="embassyGo(1)"></span>
+      <span class="embassy-dot" onclick="embassyGo(2)"></span>
+    </div>
+    <p class="embassy-counter" id="embassy-counter">1 / 3</p>
+  </div>
+</div>
+
+
+<!-- ZONA JUGADORES (coming soon) -->
+<section id="zona-jugadores" style="padding-bottom: 6rem;">
+  <span class="section-label">Acceso restringido</span>
+  <h2 class="section-title">Zona de Jugadores</h2>
+  <p class="section-text">Pronto podrás registrarte, crear tu personaje, gestionar tu perfil y participar activamente en la vida política y económica de Zernia.</p>
+
+  <div class="coming-soon-section">
+    <div class="coming-soon-title">⚔️ Próximamente</div>
+    <p class="coming-soon-desc">
+      La zona de jugadores está en desarrollo. Podrás crear tu ciudadano zerniano, optar a cargos políticos, fundar empresas y dar vida al reino.
+    </p>
+    <a href="login.html" class="btn btn-secondary">Acceder al portal</a>
+  </div>
+</section>
+
+
+<div class="divider"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+
+<!-- UNIRSE A ZERNIA -->
+<div class="join-section" id="unirse">
+  <div class="join-inner">
+    <span class="section-label">Ciudadanía · Inmigración</span>
+    <h2 class="section-title">Unirse al Reino de Zernia</h2>
+    <p class="section-text">Las puertas de Zernia están abiertas para quienes deseen comenzar una nueva vida bajo la corona. El proceso de ciudadanía es sencillo pero solemne: queda registrado en los archivos reales para siempre.</p>
+
+    <div class="join-layout">
+
+      <div class="join-img-wrap">
+        <img src="frontera.png" alt="Puerta de la Frontera de Zernia">
+      </div>
+
+      <div class="join-content">
+
+        <div class="join-price-box">
+          <span class="join-price-label">Tasa de ciudadanía</span>
+          <div class="join-price-amount">20 ths</div>
+          <p class="join-price-sub">Veinte tronos — moneda oficial del reino</p>
+        </div>
+
+        <div class="join-steps">
+          <div class="join-step">
+            <span class="join-step-num">I</span>
+            <div class="join-step-text">
+              <strong>Dirígete a la sala</strong>
+              Accede a la sala <em>«Puerta de la Frontera de Zernia»</em> en Habbo. Es el punto de entrada oficial al reino.
+            </div>
+          </div>
+          <div class="join-step">
+            <span class="join-step-num">II</span>
+            <div class="join-step-text">
+              <strong>Paga la ciudadanía</strong>
+              Entrega 20 tronos (ths) a un administrador de la Placa de Ciudadanía presente en la sala. Guarda el comprobante.
+            </div>
+          </div>
+          <div class="join-step">
+            <span class="join-step-num">III</span>
+            <div class="join-step-text">
+              <strong>Recibe tu placa</strong>
+              El administrador te otorgará la placa oficial de ciudadano zerniano. A partir de ese momento eres parte del reino.
+            </div>
+          </div>
+          <div class="join-step">
+            <span class="join-step-num">IV</span>
+            <div class="join-step-text">
+              <strong>Elige tu región</strong>
+              Declara en qué región deseas residir. Podrás participar en la vida política, económica y social de Zernia.
+            </div>
+          </div>
+        </div>
+
+        <div class="join-rules">
+          <div class="join-rules-title">⚖ Normas del reino</div>
+          <div class="join-rules-grid">
+            <div class="join-rule"><span class="join-rule-num">I</span>Todo ciudadano debe respetar la autoridad de la Corona, la Presidencia y los Ministerios legalmente constituidos.</div>
+            <div class="join-rule"><span class="join-rule-num">II</span>Queda prohibido el fraude, la extorsión y cualquier acto que atente contra la economía o la seguridad del reino.</div>
+            <div class="join-rule"><span class="join-rule-num">III</span>Los ciudadanos tienen derecho a votar en las elecciones nacionales, celebradas tres veces al año.</div>
+            <div class="join-rule"><span class="join-rule-num">IV</span>Se prohíbe el uso de cargos públicos para beneficio personal. Todo abuso será juzgado por el Ministerio de Justicia.</div>
+            <div class="join-rule"><span class="join-rule-num">V</span>El irrespeto reiterado a otros ciudadanos podrá resultar en la revocación de la ciudadanía por decisión del Consejo.</div>
+            <div class="join-rule"><span class="join-rule-num">VI</span>Todo ciudadano tiene derecho a fundar empresas, optar a cargos y participar activamente en la vida del reino.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+
+<!-- FOTOS -->
+<div class="photos-section" id="fotos">
+  <div class="photos-inner">
+    <span class="section-label">Galería · El Reino en imágenes</span>
+    <h2 class="section-title">Fotos</h2>
+    <p class="section-text">Instantáneas de la vida, los paisajes y la arquitectura del Reino de Zernia. Desde las nieves eternas de Nortia hasta las luces nocturnas de la capital.</p>
+
+    <div class="night-slider-wrap" style="margin-top:3rem;">
+      <div class="night-track" id="night-track">
+
+        <div class="night-slide">
+          <img src="santa-isabel.png" alt="Ciudad de Santa Isabel">
+          <div class="night-caption">
+            <span class="night-caption-label">Nortia · Capital provincial</span>
+            <div class="night-caption-title">Ciudad de Santa Isabel</div>
+            <p class="night-caption-desc">La capital de Nortia, enclavada entre picos nevados. Sus calles de piedra y campanarios reflejan la profunda fe católica que define a sus gentes.</p>
+          </div>
+        </div>
+
+        <div class="night-slide">
+          <img src="capital-noche1.png" alt="Ciudad de Zernia de noche — vista aérea">
+          <div class="night-caption">
+            <span class="night-caption-label">El Centro · Vista aérea nocturna</span>
+            <div class="night-caption-title">La Ciudad desde las Alturas</div>
+            <p class="night-caption-desc">La capital federal contemplada desde el aire. Sus dos lunas y el brillo de los edificios la convierten en un espectáculo único cada noche.</p>
+          </div>
+        </div>
+
+        <div class="night-slide">
+          <img src="capital-noche2.png" alt="Ciudad de Zernia de noche — nivel de calle">
+          <div class="night-caption">
+            <span class="night-caption-label">El Centro · Nivel de calle</span>
+            <div class="night-caption-title">Vida Nocturna en la Capital</div>
+            <p class="night-caption-desc">Los jardines, los canales y las terrazas iluminadas de El Centro. La ciudad que nunca duerme, corazón político y cultural de Zernia.</p>
+          </div>
+        </div>
+
+        <div class="night-slide">
+          <img src="hospital.png" alt="Hospital de Zernia — La Capitolia">
+          <div class="night-caption">
+            <span class="night-caption-label">La Capitolia · Sanidad pública</span>
+            <div class="night-caption-title">Hospital de Zernia</div>
+            <p class="night-caption-desc">El Hospital de Zernia, gestionado por el Ministerio de Sanidad, es el centro médico de referencia del reino. Atiende a ciudadanos de todas las regiones.</p>
+          </div>
+        </div>
+
+      </div>
+      <button class="night-btn night-btn-prev" onclick="nightSlide(-1)">&#8592;</button>
+      <button class="night-btn night-btn-next" onclick="nightSlide(1)">&#8594;</button>
+    </div>
+    <div class="night-dots" id="night-dots">
+      <span class="night-dot active" onclick="nightGo(0)"></span>
+      <span class="night-dot" onclick="nightGo(1)"></span>
+      <span class="night-dot" onclick="nightGo(2)"></span>
+      <span class="night-dot" onclick="nightGo(3)"></span>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">Zernia</span>
+  <p class="footer-lema">«Una grande y fuerte»</p>
+  <ul class="footer-links">
+    <li><a href="#inicio">Inicio</a></li>
+    <li><a href="#mapa">Mapa</a></li>
+    <li><a href="#regiones">Regiones</a></li>
+    <li><a href="#embajadas">Embajadas</a></li>
+    <li><a href="#unirse">Unirse</a></li>
+    <li><a href="#fotos">Fotos</a></li>
+    <li><a href="#gobierno">Gobierno</a></li>
+    <li><a href="https://gobiernodezernia.blogspot.com/" target="_blank">Blog oficial</a></li>
+  </ul>
+  <p class="footer-copy">Reino de Zernia — Rol oficial de Hobba · Todos los derechos reservados</p>
+</footer>
+
+<script>
+  // MAP REGIONS
+  const regions = ['nortia','capitolia','centro','rivera','joseo','okham','asuria'];
+
+  function selectRegion(id) {
+    // Reset hotspots
+    regions.forEach(r => {
+      document.getElementById('hs-' + r)?.classList.remove('active');
+      document.getElementById('info-' + r)?.classList.remove('active');
+    });
+
+    // Activate clicked
+    document.getElementById('hs-' + id)?.classList.add('active');
+
+    const infoEl = document.getElementById('info-' + id);
+    const placeholder = document.getElementById('map-placeholder');
+    if (infoEl) {
+      placeholder.style.display = 'none';
+      infoEl.classList.add('active');
+    }
+  }
+
+  // SMOOTH SCROLL
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // NAV BG ON SCROLL
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    nav.style.background = window.scrollY > 50
+      ? 'rgba(10,10,15,0.98)'
+      : 'linear-gradient(to bottom, rgba(10,10,15,0.98), transparent)';
+  });
+
+  // EMBASSY SLIDER
+  let embassyCurrent = 0;
+  const embassyTotal = 3;
+  const track = document.getElementById('embassy-track');
+  const embDots = document.querySelectorAll('.embassy-dot');
+  const embCounter = document.getElementById('embassy-counter');
+
+  function embassyGo(index) {
+    embassyCurrent = (index + embassyTotal) % embassyTotal;
+    track.style.transform = `translateX(-${embassyCurrent * 100}%)`;
+    embDots.forEach((d, i) => d.classList.toggle('active', i === embassyCurrent));
+    embCounter.textContent = (embassyCurrent + 1) + ' / ' + embassyTotal;
+  }
+
+  function embassySlide(dir) {
+    embassyGo(embassyCurrent + dir);
+  }
+
+  // Auto-advance every 5 seconds
+  setInterval(() => embassySlide(1), 5000);  // NIGHT SLIDER
+  let nightCurrent = 0;
+  const nightTotal = 4;
+  const nightTrack = document.getElementById('night-track');
+  const nightDots = document.querySelectorAll('.night-dot');
+
+  function nightGo(index) {
+    nightCurrent = (index + nightTotal) % nightTotal;
+    nightTrack.style.transform = `translateX(-${nightCurrent * 100}%)`;
+    nightDots.forEach((d, i) => d.classList.toggle('active', i === nightCurrent));
+  }
+  function nightSlide(dir) { nightGo(nightCurrent + dir); }
+
+</script>
+</body>
+</html>
