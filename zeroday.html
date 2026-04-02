@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>README · Detector de Zero-Days con IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,300;9..144,600;9..144,900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111318;
+    --surface2: #1a1d24;
+    --border: #252830;
+    --accent: #00ff88;
+    --accent2: #ff6b35;
+    --accent3: #7c6df0;
+    --text: #c8cdd8;
+    --text-dim: #5a6070;
+    --text-bright: #eef0f5;
+    --danger: #ff4466;
+    --warn: #ffb800;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .hero {
+    padding: 80px 40px 60px;
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -200px; right: -200px;
+    height: 400px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(0,255,136,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .tag {
+    display: inline-block;
+    background: rgba(0,255,136,0.1);
+    border: 1px solid rgba(0,255,136,0.3);
+    color: var(--accent);
+    padding: 3px 10px;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(38px, 6vw, 68px);
+    font-weight: 900;
+    color: var(--text-bright);
+    line-height: 1.05;
+    margin-bottom: 8px;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 16px;
+    max-width: 560px;
+    border-left: 2px solid var(--border);
+    padding-left: 16px;
+    line-height: 1.8;
+  }
+
+  .meta-bar {
+    display: flex;
+    gap: 24px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  /* Progress nav */
+  .progress-nav {
+    position: sticky;
+    top: 0;
+    background: rgba(10,12,15,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 40px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .progress-nav::-webkit-scrollbar { display: none; }
+
+  .nav-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 16px 4px 0;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.2s;
+    text-decoration: none;
+  }
+
+  .nav-step:hover { color: var(--text); }
+  .nav-step.active { color: var(--accent); }
+
+  .nav-step .n {
+    font-size: 9px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .nav-sep {
+    color: var(--border);
+    margin: 0 4px;
+    font-size: 10px;
+  }
+
+  /* Main content */
+  .content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 40px 120px;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    position: relative;
+    transition: border-color 0.3s;
+  }
+
+  .section:hover {
+    border-color: #2d3040;
+  }
+
+  .section-header {
+    padding: 20px 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    user-select: none;
+    transition: background 0.2s;
+  }
+
+  .section-header:hover {
+    background: rgba(255,255,255,0.02);
+  }
+
+  .section-num {
+    font-size: 10px;
+    color: var(--text-dim);
+    padding-top: 3px;
+    min-width: 28px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .section-info { flex: 1; }
+
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-bright);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    padding: 2px 8px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .badge-concept { background: rgba(124,109,240,0.15); color: var(--accent3); border: 1px solid rgba(124,109,240,0.3); }
+  .badge-api { background: rgba(0,255,136,0.1); color: var(--accent); border: 1px solid rgba(0,255,136,0.25); }
+  .badge-build { background: rgba(255,107,53,0.1); color: var(--accent2); border: 1px solid rgba(255,107,53,0.25); }
+  .badge-hard { background: rgba(255,68,102,0.1); color: var(--danger); border: 1px solid rgba(255,68,102,0.25); }
+
+  .section-desc {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  .toggle-icon {
+    font-size: 16px;
+    color: var(--text-dim);
+    transition: transform 0.3s, color 0.2s;
+    padding-top: 2px;
+  }
+
+  .section.open .toggle-icon {
+    transform: rotate(45deg);
+    color: var(--accent);
+  }
+
+  /* Body */
+  .section-body {
+    display: none;
+    padding: 0 24px 28px 68px;
+    border-top: 1px solid var(--border);
+  }
+
+  .section.open .section-body {
+    display: block;
+    animation: slideDown 0.25s ease;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-body p {
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.85;
+  }
+
+  .section-body h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-bright);
+    margin-top: 24px;
+    margin-bottom: 8px;
+  }
+
+  /* Example block */
+  .example {
+    margin-top: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent2);
+  }
+
+  .example-header {
+    padding: 10px 16px;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .example-header::before {
+    content: '▶';
+    font-size: 8px;
+  }
+
+  .example-body {
+    padding: 16px;
+  }
+
+  /* Code block */
+  .code {
+    background: #07090c;
+    border: 1px solid var(--border);
+    padding: 16px;
+    margin-top: 12px;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  .code-lang {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .code pre {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    line-height: 1.7;
+    color: #8892a8;
+    white-space: pre;
+  }
+
+  .code .c-kw { color: #7c6df0; }
+  .code .c-fn { color: #00ff88; }
+  .code .c-str { color: #ffb800; }
+  .code .c-cm { color: #3d4455; font-style: italic; }
+  .code .c-num { color: #ff6b35; }
+  .code .c-type { color: #64b5f6; }
+
+  /* Flow diagram */
+  .flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0;
+    margin-top: 20px;
+    padding: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+  }
+
+  .flow-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-width: 90px;
+    flex: 1;
+  }
+
+  .flow-icon {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+
+  .flow-label {
+    font-size: 10px;
+    color: var(--text-dim);
+    line-height: 1.4;
+  }
+
+  .flow-arrow {
+    font-size: 12px;
+    color: var(--border);
+    padding: 0 4px;
+    padding-bottom: 28px;
+  }
+
+  /* Module cards */
+  .modules-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 600px) {
+    .modules-grid { grid-template-columns: 1fr; }
+    .hero { padding: 40px 20px 40px; }
+    .content { padding: 20px 20px 80px; }
+    .section-body { padding-left: 24px; }
+    .progress-nav { padding: 10px 20px; }
+  }
+
+  .module-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .module-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+    background: var(--accent3);
+  }
+
+  .module-card:hover {
+    border-color: rgba(124,109,240,0.4);
+    background: rgba(124,109,240,0.05);
+  }
+
+  .module-card.selected {
+    border-color: var(--accent);
+    background: rgba(0,255,136,0.05);
+  }
+
+  .module-card.selected::before { background: var(--accent); }
+
+  .module-card-title {
+    font-weight: 700;
+    color: var(--text-bright);
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+
+  .module-card-desc {
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  .module-card-tag {
+    margin-top: 8px;
+    font-size: 9px;
+    color: var(--accent3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* Checklist */
+  .check-mark { color: var(--accent); margin-right: 6px; }
+  .check-item { margin-top: 8px; font-size: 12px; color: var(--text); }
+
+  /* Risk meter */
+  .risk-meter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .risk-label { font-size: 10px; color: var(--text-dim); min-width: 40px; }
+
+  .risk-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .risk-fill {
+    height: 100%;
+    transition: width 1s ease;
+  }
+
+  .risk-val { font-size: 10px; color: var(--text-dim); min-width: 30px; text-align: right; }
+
+  /* CTA at end */
+  .cta-box {
+    border: 1px solid rgba(0,255,136,0.2);
+    background: rgba(0,255,136,0.04);
+    padding: 28px;
+    margin-top: 32px;
+    text-align: center;
+  }
+
+  .cta-title {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    color: var(--text-bright);
+    margin-bottom: 8px;
+  }
+
+  .cta-desc { font-size: 12px; color: var(--text-dim); margin-bottom: 20px; }
+
+  .cta-btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #000;
+    padding: 10px 24px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .cta-btn:hover {
+    background: #00cc6a;
+    transform: translateY(-1px);
+  }
+
+  /* Highlight */
+  .hl { color: var(--accent); }
+  .hl2 { color: var(--accent2); }
+  .hl3 { color: var(--accent3); }
+  .hl-danger { color: var(--danger); }
+
+  /* info box */
+  .infobox {
+    background: rgba(124,109,240,0.07);
+    border: 1px solid rgba(124,109,240,0.2);
+    border-left: 3px solid var(--accent3);
+    padding: 14px 16px;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  .warn-box {
+    background: rgba(255,184,0,0.06);
+    border: 1px solid rgba(255,184,0,0.2);
+    border-left: 3px solid var(--warn);
+    padding: 14px 16px;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--text);
+  }
+
+  /* Selection summary */
+  #selection-summary {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    padding: 16px 20px;
+    max-width: 280px;
+    z-index: 200;
+    display: none;
+    animation: slideUp 0.3s ease;
+    box-shadow: 0 0 40px rgba(0,255,136,0.1);
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .sum-title {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .sum-item {
+    font-size: 11px;
+    color: var(--text);
+    padding: 3px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sum-item::before { content: '›'; color: var(--accent); }
+
+  .sum-action {
+    margin-top: 12px;
+    font-size: 10px;
+    color: var(--text-dim);
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+
+  .sum-close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  ul.feature-list {
+    list-style: none;
+    margin-top: 12px;
+  }
+
+  ul.feature-list li {
+    padding: 5px 0;
+    font-size: 12px;
+    display: flex;
+    gap: 8px;
+  }
+
+  ul.feature-list li::before {
+    content: '→';
+    color: var(--accent3);
+    flex-shrink: 0;
+  }
+
+  table.comp {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: 11px;
+  }
+
+  table.comp th {
+    background: var(--surface2);
+    padding: 8px 12px;
+    text-align: left;
+    color: var(--text-dim);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    border: 1px solid var(--border);
+  }
+
+  table.comp td {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: top;
+    line-height: 1.6;
+  }
+
+  table.comp tr:hover td { background: rgba(255,255,255,0.02); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="tag">README · v1.0 · Interactivo</div>
+  <h1>Detector de<br><em>Zero-Days</em><br>con IA</h1>
+  <p class="subtitle">
+    Una guía para personas sin experiencia técnica que quieren entender cómo se detectan vulnerabilidades de seguridad usando Inteligencia Artificial, y qué se puede construir con eso.
+  </p>
+  <div class="meta-bar">
+    <div class="meta-item"><div class="dot"></div> Sistema activo</div>
+    <div class="meta-item">6 módulos explicados</div>
+    <div class="meta-item">Ejemplos reales incluidos</div>
+    <div class="meta-item">APIs recomendadas</div>
+  </div>
+</div>
+
+<nav class="progress-nav">
+  <a class="nav-step" href="#s1"><span class="n">1</span> Qué es un Zero-Day</a>
+  <span class="nav-sep">·</span>
+  <a class="nav-step" href="#s2"><span class="n">2</span> Cómo los detecta la IA</a>
+  <span class="nav-sep">·</span>
+  <a class="nav-step" href="#s3"><span class="n">3</span> APIs disponibles</a>
+  <span class="nav-sep">·</span>
+  <a class="nav-step" href="#s4"><span class="n">4</span> Detector de parches</a>
+  <span class="nav-sep">·</span>
+  <a class="nav-step" href="#s5"><span class="n">5</span> Validación humana</a>
+  <span class="nav-sep">·</span>
+  <a class="nav-step" href="#s6"><span class="n">6</span> Qué construir</a>
+</nav>
+
+<div class="content">
+
+  <!-- SECTION 1 -->
+  <div class="section" id="s1">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-num">01</div>
+      <div class="section-info">
+        <div class="section-title">
+          ¿Qué es un error Zero-Day?
+          <span class="badge badge-concept">Concepto base</span>
+        </div>
+        <div class="section-desc">Empezamos desde cero. Sin tecnicismos.</div>
+      </div>
+      <div class="toggle-icon">+</div>
+    </div>
+    <div class="section-body">
+      <p>Imagina que fabricas cerraduras para casas. Un día, un ladrón descubre que si introduces un palillo de dientes en el hueco inferior de tu cerradura, se abre sin llave. <strong class="hl">Tú no sabes que esto es posible.</strong> El ladrón ya entró a 40 casas antes de que alguien lo note.</p>
+      <p>Eso es un <strong class="hl">Zero-Day</strong>: un fallo en un software que el fabricante todavía no conoce. El nombre viene del inglés: llevas <em>cero días</em> para reaccionar porque no sabes que el problema existe.</p>
+
+      <h3>Tipos de vulnerabilidades más comunes</h3>
+
+      <table class="comp">
+        <tr>
+          <th>Tipo de error</th>
+          <th>Analogía simple</th>
+          <th>Ejemplo real</th>
+        </tr>
+        <tr>
+          <td><span class="hl">Buffer Overflow</span></td>
+          <td>Llenar un vaso más de lo que cabe y el agua desborda hacia otro lado del sistema</td>
+          <td>Heartbleed (OpenSSL, 2014): millones de contraseñas expuestas</td>
+        </tr>
+        <tr>
+          <td><span class="hl2">SQL Injection</span></td>
+          <td>Escribir en un formulario de nombre: "Cierra la base de datos"</td>
+          <td>Brecha en Yahoo (2012): 3 mil millones de cuentas</td>
+        </tr>
+        <tr>
+          <td><span class="hl3">RCE</span> (Ejecución remota)</td>
+          <td>Alguien desde su casa puede encender tu horno</td>
+          <td>Log4Shell (2021): afectó a Amazon, Apple, Twitter</td>
+        </tr>
+        <tr>
+          <td><span class="hl-danger">Privilege Escalation</span></td>
+          <td>Un empleado de limpieza accede a la caja fuerte del CEO</td>
+          <td>Dirty Cow (Linux): cualquier usuario podía ser root</td>
+        </tr>
+      </table>
+
+      <div class="example">
+        <div class="example-header">Ejemplo · Así se ve un buffer overflow en código real</div>
+        <div class="example-body">
+          <p style="font-size:12px; color: var(--text-dim);">Este código en C tiene un error clásico. El programador reservó espacio para 10 caracteres, pero no verifica cuántos escribe el usuario:</p>
+          <div class="code">
+            <span class="code-lang">C</span>
+            <pre><span class="c-cm">// ❌ CÓDIGO VULNERABLE</span>
+<span class="c-type">void</span> <span class="c-fn">guardar_nombre</span>(<span class="c-type">char</span>* nombre) {
+    <span class="c-type">char</span> buffer[<span class="c-num">10</span>]; <span class="c-cm">// Solo caben 10 letras</span>
+    <span class="c-fn">strcpy</span>(buffer, nombre); <span class="c-cm">// ← PELIGRO: no verifica longitud</span>
+}
+
+<span class="c-cm">// Si alguien pasa "AAAAAAAAAAAAAAAAAAAAAAAAAAAA" (30 letras),
+// el exceso de datos sobreescribe memoria del sistema.
+// Un atacante puede poner instrucciones maliciosas ahí.</span>
+
+<span class="c-cm">// ✅ VERSIÓN SEGURA</span>
+<span class="c-type">void</span> <span class="c-fn">guardar_nombre_seguro</span>(<span class="c-type">char</span>* nombre) {
+    <span class="c-type">char</span> buffer[<span class="c-num">10</span>];
+    <span class="c-fn">strncpy</span>(buffer, nombre, <span class="c-num">9</span>); <span class="c-cm">// Limita a 9 chars + '\0'</span>
+    buffer[<span class="c-num">9</span>] = <span class="c-str">'\0'</span>;
+}</pre>
+          </div>
+          <p style="margin-top:12px; font-size:12px; color:var(--text-dim);">La IA puede detectar el patrón <code style="color:var(--accent2)">strcpy</code> sin validación en millones de líneas de código en segundos.</p>
+        </div>
+      </div>
+
+      <div class="risk-meter" style="margin-top:20px">
+        <span class="risk-label" style="font-size:9px; min-width:80px">CRITICIDAD</span>
+        <div class="risk-bar"><div class="risk-fill" style="width:95%; background: var(--danger)"></div></div>
+        <span class="risk-val">95%</span>
+      </div>
+      <div class="risk-meter">
+        <span class="risk-label" style="font-size:9px; min-width:80px">FRECUENCIA</span>
+        <div class="risk-bar"><div class="risk-fill" style="width:70%; background: var(--warn)"></div></div>
+        <span class="risk-val">70%</span>
+      </div>
+      <div class="risk-meter">
+        <span class="risk-label" style="font-size:9px; min-width:80px">DETECTABLE</span>
+        <div class="risk-bar"><div class="risk-fill" style="width:80%; background: var(--accent)"></div></div>
+        <span class="risk-val">80%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 -->
+  <div class="section" id="s2">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-num">02</div>
+      <div class="section-info">
+        <div class="section-title">
+          ¿Cómo detecta la IA estos errores?
+          <span class="badge badge-concept">Mecanismo</span>
+        </div>
+        <div class="section-desc">Qué técnicas usa la IA y por qué es mejor que un humano revisando código.</div>
+      </div>
+      <div class="toggle-icon">+</div>
+    </div>
+    <div class="section-body">
+      <p>Un programador senior puede revisar 300-500 líneas de código por hora buscando errores. Un sistema de IA puede analizar <strong class="hl">cientos de miles de líneas por minuto</strong>. Pero la velocidad no es lo único que importa — la IA también ha "visto" millones de vulnerabilidades conocidas y reconoce sus patrones.</p>
+
+      <h3>Las 4 técnicas principales</h3>
+
+      <div class="flow" style="margin-top:16px">
+        <div class="flow-step">
+          <div class="flow-icon">🔍</div>
+          <div class="flow-label">Análisis<br>estático</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-icon">🎲</div>
+          <div class="flow-label">Fuzzing<br>inteligente</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-icon">📊</div>
+          <div class="flow-label">Anomalías<br>en runtime</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-icon">🧠</div>
+          <div class="flow-label">LLM<br>Razonamiento</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-icon">🚨</div>
+          <div class="flow-label">Alerta +<br>Parche</div>
+        </div>
+      </div>
+
+      <div class="example">
+        <div class="example-header">Ejemplo · Fuzzing inteligente explicado simple</div>
+        <div class="example-body">
+          <p style="font-size:12px; color:var(--text-dim);">El fuzzing es como contratar a un "usuario caótico" automatizado que prueba millones de combinaciones para ver si algo rompe el programa:</p>
+          <div class="code">
+            <span class="code-lang">CONCEPTO</span>
+            <pre><span class="c-cm">// Fuzzer tradicional (aleatorio, lento):</span>
+input_1 = <span class="c-str">"aaa"</span>
+input_2 = <span class="c-str">"bbb"</span>
+input_3 = <span class="c-str">"123"</span>
+<span class="c-cm">// ...prueba millones de cosas al azar</span>
+
+<span class="c-cm">// Fuzzer con IA (guiado, inteligente):</span>
+<span class="c-cm">// La IA analiza el código y decide:</span>
+<span class="c-cm">// "Si pongo más de 255 caracteres en este campo..."</span>
+<span class="c-cm">// "Si combino un número negativo con este parámetro..."</span>
+<span class="c-cm">// "Si envío un carácter NULL en el tercer byte..."</span>
+
+input_ia = <span class="c-str">"\x00\xff" + "A"*300</span>  <span class="c-cm">← detecta crash en 3 segundos</span>
+<span class="c-cm">// El fuzzer aleatorio tardaría semanas en encontrar esto.</span></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="infobox">
+        <strong class="hl3">¿Por qué la IA no puede hacerlo todo sola?</strong><br>
+        La IA comete muchos "falsos positivos" — dice que algo es un error pero no lo es. También le falta contexto de negocio: ¿este campo debería aceptar texto largo? ¿Es intencional? Por eso el humano valida las alertas antes de actuar.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <div class="section" id="s3">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-num">03</div>
+      <div class="section-info">
+        <div class="section-title">
+          APIs que podemos usar
+          <span class="badge badge-api">APIs disponibles</span>
+        </div>
+        <div class="section-desc">Herramientas externas concretas para conectar al sistema sin construir todo desde cero.</div>
+      </div>
+      <div class="toggle-icon">+</div>
+    </div>
+    <div class="section-body">
+      <p>En lugar de inventar todo, podemos conectar servicios especializados que ya existen. Aquí están los mejores para este tipo de proyecto:</p>
+
+      <table class="comp" style="margin-top:16px">
+        <tr>
+          <th>API / Servicio</th>
+          <th>Qué hace</th>
+          <th>Gratis</th>
+          <th>Dificultad</th>
+        </tr>
+        <tr>
+          <td><span class="hl">NVD (NIST)</span></td>
+          <td>Base de datos oficial de vulnerabilidades conocidas. Más de 200,000 CVEs.</td>
+          <td>✅ Sí</td>
+          <td>Baja</td>
+        </tr>
+        <tr>
+          <td><span class="hl">Shodan API</span></td>
+          <td>Busca dispositivos/servidores expuestos en Internet con vulnerabilidades conocidas.</td>
+          <td>Parcial</td>
+          <td>Media</td>
+        </tr>
+        <tr>
+          <td><span class="hl2">OpenAI / Claude API</span></td>
+          <td>LLM para analizar código, explicar vulnerabilidades y sugerir parches.</td>
+          <td>Parcial</td>
+          <td>Baja</td>
+        </tr>
+        <tr>
+          <td><span class="hl2">Semgrep API</span></td>
+          <td>Análisis estático de código con reglas especializadas en seguridad.</td>
+          <td>✅ Sí</td>
+          <td>Media</td>
+        </tr>
+        <tr>
+          <td><span class="hl3">OSV (Google)</span></td>
+          <td>API de vulnerabilidades en dependencias/librerías open source.</td>
+          <td>✅ Sí</td>
+          <td>Baja</td>
+        </tr>
+        <tr>
+          <td><span class="hl3">VirusTotal API</span></td>
+          <td>Analiza archivos/URLs para detectar malware y exploits conocidos.</td>
+          <td>Parcial</td>
+          <td>Baja</td>
+        </tr>
+        <tr>
+          <td><span class="hl-danger">GitHub Advisory DB</span></td>
+          <td>Base de datos de vulnerabilidades en paquetes de npm, pip, cargo, etc.</td>
+          <td>✅ Sí</td>
+          <td>Baja</td>
+        </tr>
+      </table>
+
+      <div class="example">
+        <div class="example-header">Ejemplo · Consultar la API de NVD para buscar CVEs recientes</div>
+        <div class="example-body">
+          <div class="code">
+            <span class="code-lang">JavaScript</span>
+            <pre><span class="c-cm">// Buscar vulnerabilidades críticas de los últimos 30 días</span>
+<span class="c-kw">const</span> hoy = <span class="c-kw">new</span> <span class="c-type">Date</span>();
+<span class="c-kw">const</span> hace30dias = <span class="c-kw">new</span> <span class="c-type">Date</span>(hoy - <span class="c-num">30</span> * <span class="c-num">24</span> * <span class="c-num">60</span> * <span class="c-num">60</span> * <span class="c-num">1000</span>);
+
+<span class="c-kw">const</span> respuesta = <span class="c-kw">await</span> <span class="c-fn">fetch</span>(
+  <span class="c-str">`https://services.nvd.nist.gov/rest/json/cves/2.0?</span>
+   <span class="c-str">pubStartDate=${hace30dias.toISOString()}&</span>
+   <span class="c-str">pubEndDate=${hoy.toISOString()}&</span>
+   <span class="c-str">cvssV3Severity=CRITICAL`</span>
+);
+
+<span class="c-kw">const</span> datos = <span class="c-kw">await</span> respuesta.<span class="c-fn">json</span>();
+
+<span class="c-cm">// Resultado: lista de CVEs críticos con descripción,</span>
+<span class="c-cm">// software afectado y puntuación de riesgo (CVSS)</span>
+datos.vulnerabilities.<span class="c-fn">forEach</span>(vuln => {
+  console.<span class="c-fn">log</span>(<span class="c-str">`CVE: ${vuln.cve.id}`</span>);
+  console.<span class="c-fn">log</span>(<span class="c-str">`Score: ${vuln.cve.metrics.cvssMetricV31[0].cvssData.baseScore}`</span>);
+  console.<span class="c-fn">log</span>(<span class="c-str">`Descripción: ${vuln.cve.descriptions[0].value}`</span>);
+});</pre>
+          </div>
+          <p style="margin-top:12px; font-size:12px; color:var(--text-dim);">Esta API es gratuita, no requiere clave (aunque recomiendan registrarse para mayor velocidad) y devuelve datos en formato JSON listos para procesar.</p>
+        </div>
+      </div>
+
+      <div class="example">
+        <div class="example-header">Ejemplo · Usar Claude/GPT para analizar una función sospechosa</div>
+        <div class="example-body">
+          <div class="code">
+            <span class="code-lang">JavaScript</span>
+            <pre><span class="c-cm">// Enviar código a un LLM para que detecte vulnerabilidades</span>
+<span class="c-kw">const</span> codigoSospechoso = <span class="c-str">`
+  void procesar_input(char* datos) {
+    char buffer[64];
+    sprintf(buffer, datos);  // ← posible format string vuln
+  }
+`</span>;
+
+<span class="c-kw">const</span> respuesta = <span class="c-kw">await</span> <span class="c-fn">fetch</span>(<span class="c-str">'https://api.anthropic.com/v1/messages'</span>, {
+  method: <span class="c-str">'POST'</span>,
+  headers: { <span class="c-str">'Content-Type'</span>: <span class="c-str">'application/json'</span> },
+  body: <span class="c-type">JSON</span>.<span class="c-fn">stringify</span>({
+    model: <span class="c-str">'claude-sonnet-4-20250514'</span>,
+    max_tokens: <span class="c-num">1000</span>,
+    messages: [{
+      role: <span class="c-str">'user'</span>,
+      content: <span class="c-str">`Analiza este código C en busca de vulnerabilidades de seguridad.
+Para cada problema encontrado, explica:
+1. Qué tipo de vulnerabilidad es
+2. Cómo podría ser explotada
+3. El parche recomendado en código
+Responde en JSON estructurado.
+
+CÓDIGO:
+${codigoSospechoso}`</span>
+    }]
+  })
+});
+
+<span class="c-cm">// La IA devuelve un análisis detallado con el parche incluido.</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4 -->
+  <div class="section" id="s4">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-num">04</div>
+      <div class="section-info">
+        <div class="section-title">
+          Detección automática de parches
+          <span class="badge badge-build">Construible</span>
+        </div>
+        <div class="section-desc">Cómo la IA no solo detecta el error, sino que propone cómo arreglarlo.</div>
+      </div>
+      <div class="toggle-icon">+</div>
+    </div>
+    <div class="section-body">
+      <p>Detectar el problema es la mitad. La otra mitad es saber cómo arreglarlo. La IA puede hacer ambas cosas: analiza el código vulnerable y genera una versión corregida, explicando qué cambió y por qué.</p>
+
+      <h3>El flujo completo de detección + parche</h3>
+
+      <div class="flow">
+        <div class="flow-step">
+          <div class="flow-icon">📂</div>
+          <div class="flow-label">Código/<br>Repo</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-icon">🤖</div>
+          <div class="flow-label">IA analiza<br>patrones</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-icon">🚨</div>
+          <div class="flow-label">Alerta con<br>severidad</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-icon">💊</div>
+          <div class="flow-label">Parche<br>generado</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <div class="flow-icon">👤</div>
+          <div class="flow-label">Humano<br>valida</div>
+        </div>
+      </div>
+
+      <div class="example">
+        <div class="example-header">Ejemplo · Output real de la IA detectando y parchando un error</div>
+        <div class="example-body">
+          <p style="font-size:12px; color:var(--text-dim);">Esto es lo que el sistema devolvería al analista:</p>
+          <div class="code">
+            <span class="code-lang">JSON Output</span>
+            <pre>{
+  <span class="c-str">"vulnerability_id"</span>: <span class="c-str">"VLN-2024-0042"</span>,
+  <span class="c-str">"type"</span>: <span class="c-str">"Buffer Overflow"</span>,
+  <span class="c-str">"severity"</span>: <span class="c-str">"CRITICAL"</span>,
+  <span class="c-str">"cvss_score"</span>: <span class="c-num">9.8</span>,
+  <span class="c-str">"location"</span>: <span class="c-str">"src/auth/login.c, línea 147"</span>,
+  <span class="c-str">"description"</span>: <span class="c-str">"La función procesar_input() copia datos del
+    usuario sin verificar longitud usando strcpy(),
+    permitiendo sobrescribir la pila de memoria."</span>,
+
+  <span class="c-str">"exploit_scenario"</span>: <span class="c-str">"Un atacante envía 300 caracteres
+    en el campo de usuario. Los 236 extra sobrescriben
+    la dirección de retorno y ejecutan código malicioso."</span>,
+
+  <span class="c-str">"patch"</span>: {
+    <span class="c-str">"original"</span>: <span class="c-str">"strcpy(buffer, user_input);"</span>,
+    <span class="c-str">"fixed"</span>: <span class="c-str">"strncpy(buffer, user_input, sizeof(buffer)-1);
+               buffer[sizeof(buffer)-1] = '\\0';"</span>,
+    <span class="c-str">"explanation"</span>: <span class="c-str">"strncpy limita la copia al tamaño del
+      buffer. El terminador nulo manual garantiza
+      que el string esté siempre cerrado."</span>
+  },
+
+  <span class="c-str">"confidence"</span>: <span class="c-num">0.94</span>,
+  <span class="c-str">"requires_human_review"</span>: <span class="c-kw">true</span>
+}</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="warn-box">
+        <strong style="color:var(--warn)">⚠ Punto importante:</strong> El campo <code style="color:var(--accent2)">confidence: 0.94</code> indica que la IA está bastante segura, pero no 100%. Siempre se marca como <code>requires_human_review: true</code> porque el humano decide si aplicar el parche o no.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 5 -->
+  <div class="section" id="s5">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-num">05</div>
+      <div class="section-info">
+        <div class="section-title">
+          El rol del humano en el sistema
+          <span class="badge badge-concept">Validación</span>
+        </div>
+        <div class="section-desc">Por qué el humano sigue siendo esencial y cómo se diseña esa parte de la interfaz.</div>
+      </div>
+      <div class="toggle-icon">+</div>
+    </div>
+    <div class="section-body">
+      <p>La IA trabaja a gran escala y velocidad, pero necesita supervisión humana por varias razones importantes. Este no es un detalle menor — es parte del diseño central del sistema.</p>
+
+      <ul class="feature-list">
+        <li><strong>Contexto de negocio:</strong> ¿Ese campo realmente debería tener límite de caracteres? ¿Es intencional por diseño?</li>
+        <li><strong>Falsos positivos:</strong> La IA puede señalar código "sospechoso" que en realidad es correcto para ese caso de uso.</li>
+        <li><strong>Consecuencias del parche:</strong> Aplicar un fix mal entendido puede romper funcionalidades existentes.</li>
+        <li><strong>Responsabilidad legal:</strong> En entornos críticos (salud, banca), los cambios requieren aprobación humana explícita.</li>
+        <li><strong>Entrenamiento:</strong> Las decisiones del humano mejoran el modelo de IA con el tiempo.</li>
+      </ul>
+
+      <h3>Cómo se diseña la interfaz de validación</h3>
+
+      <div class="example">
+        <div class="example-header">Ejemplo · Panel de validación para el analista de seguridad</div>
+        <div class="example-body">
+          <p style="font-size:12px; color:var(--text-dim); margin-bottom:12px">El analista ve esto en su pantalla y toma decisiones con un click:</p>
+          <div style="background: var(--surface); border: 1px solid var(--border); padding: 16px; font-size: 11px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <span style="color:var(--danger); font-weight:700">🔴 ALERTA CRÍTICA · VLN-2024-0042</span>
+              <span style="color:var(--text-dim)">Confianza IA: 94%</span>
+            </div>
+            <div style="color:var(--text-dim); margin-bottom:12px; line-height:1.8">
+              <strong style="color:var(--text)">Archivo:</strong> src/auth/login.c · Línea 147<br>
+              <strong style="color:var(--text)">Tipo:</strong> Buffer Overflow (strcpy sin validación)<br>
+              <strong style="color:var(--text)">Impacto:</strong> Ejecución remota de código
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:8px;">
+              <div style="background:rgba(0,255,136,0.08); border:1px solid rgba(0,255,136,0.2); padding:10px; text-align:center; cursor:pointer; color:var(--accent); font-size:11px">✅ APLICAR PARCHE</div>
+              <div style="background:rgba(255,68,102,0.08); border:1px solid rgba(255,68,102,0.2); padding:10px; text-align:center; cursor:pointer; color:var(--danger); font-size:11px">❌ DESCARTAR</div>
+            </div>
+            <div style="margin-top:8px; background:rgba(255,184,0,0.06); border:1px solid rgba(255,184,0,0.15); padding:10px; text-align:center; cursor:pointer; color:var(--warn); font-size:11px">🔍 VER CÓDIGO COMPLETO Y PARCHE PROPUESTO</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="infobox">
+        <strong class="hl3">Flujo ideal con métricas:</strong><br>
+        En producción, el sistema registra cuántas alertas el analista aprueba vs descarta, y usa eso para ajustar los umbrales de confianza de la IA. Si el 80% de alertas de tipo X son falsos positivos, el sistema aprende a filtrarlas mejor.
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 6 -->
+  <div class="section" id="s6">
+    <div class="section-header" onclick="toggle(this)">
+      <div class="section-num">06</div>
+      <div class="section-info">
+        <div class="section-title">
+          ¿Qué podemos construir?
+          <span class="badge badge-build">Hoja de ruta</span>
+        </div>
+        <div class="section-desc">Módulos concretos que podemos armar. Selecciona los que te interesan.</div>
+      </div>
+      <div class="toggle-icon">+</div>
+    </div>
+    <div class="section-body">
+      <p>Estos son los módulos que podemos construir, ordenados de menor a mayor complejidad. Puedes elegir uno o combinar varios:</p>
+
+      <div class="modules-grid" id="modules-grid">
+
+        <div class="module-card" onclick="selectModule(this, 'Monitor de CVEs en tiempo real')">
+          <div class="module-card-title">📡 Monitor de CVEs en tiempo real</div>
+          <div class="module-card-desc">Dashboard que consulta NVD y OSV cada hora, filtra por software que usas, y muestra alertas ordenadas por severidad.</div>
+          <div class="module-card-tag">APIs: NVD · OSV · GitHub Advisory</div>
+        </div>
+
+        <div class="module-card" onclick="selectModule(this, 'Analizador de código con IA')">
+          <div class="module-card-title">🤖 Analizador de código con IA</div>
+          <div class="module-card-desc">Pega código o sube un archivo, y la IA lo analiza buscando patrones vulnerables y sugiere correcciones.</div>
+          <div class="module-card-tag">APIs: Claude/GPT · Semgrep</div>
+        </div>
+
+        <div class="module-card" onclick="selectModule(this, 'Scanner de dependencias')">
+          <div class="module-card-title">📦 Scanner de dependencias</div>
+          <div class="module-card-desc">Lee tu package.json o requirements.txt y detecta librerías con vulnerabilidades conocidas. Como un antivirus para tus imports.</div>
+          <div class="module-card-tag">APIs: OSV · Snyk · GitHub Advisory</div>
+        </div>
+
+        <div class="module-card" onclick="selectModule(this, 'Panel de validación humana')">
+          <div class="module-card-title">👤 Panel de validación humana</div>
+          <div class="module-card-desc">Interfaz donde el analista revisa alertas generadas por la IA, ve el código original vs el parche propuesto, y aprueba o descarta.</div>
+          <div class="module-card-tag">Frontend + Backend + DB</div>
+        </div>
+
+        <div class="module-card" onclick="selectModule(this, 'Fuzzer guiado por IA')">
+          <div class="module-card-title">🎲 Fuzzer guiado por IA</div>
+          <div class="module-card-desc">Sistema que genera inputs maliciosos de forma inteligente para probar una API o función, detectando crashes y comportamientos inesperados.</div>
+          <div class="module-card-tag">Complejidad alta · APIs: Claude · AFL++</div>
+        </div>
+
+        <div class="module-card" onclick="selectModule(this, 'Sistema completo integrado')">
+          <div class="module-card-title">🏗️ Sistema completo integrado</div>
+          <div class="module-card-desc">Todo lo anterior conectado: monitoreo continuo + análisis IA + detección de parches + validación humana + historial y métricas.</div>
+          <div class="module-card-tag">Proyecto completo · Múltiples APIs</div>
+        </div>
+
+      </div>
+
+      <div class="example" style="margin-top:24px">
+        <div class="example-header">Ejemplo · Arquitectura del sistema completo</div>
+        <div class="example-body">
+          <div class="code">
+            <span class="code-lang">ARQUITECTURA</span>
+            <pre>
+┌─────────────────────────────────────────────────────┐
+│                   FUENTES DE DATOS                   │
+│  NVD API  ·  OSV API  ·  GitHub Advisory  ·  Shodan │
+└──────────────────────┬──────────────────────────────┘
+                       ↓
+┌─────────────────────────────────────────────────────┐
+│              MOTOR DE ANÁLISIS IA                    │
+│  • Semgrep (análisis estático)                       │
+│  • Claude/GPT (razonamiento y parches)               │
+│  • Fuzzer inteligente (pruebas dinámicas)            │
+└──────────────────────┬──────────────────────────────┘
+                       ↓
+┌─────────────────────────────────────────────────────┐
+│              COLA DE ALERTAS                         │
+│  Prioridad: CRÍTICA → ALTA → MEDIA → BAJA           │
+│  Filtrada por: confianza IA > 70%                    │
+└──────────────────────┬──────────────────────────────┘
+                       ↓
+┌─────────────────────────────────────────────────────┐
+│           PANEL DE VALIDACIÓN HUMANA                 │
+│  ✅ Aprobar parche  ·  ❌ Descartar  ·  📝 Editar   │
+└──────────────────────┬──────────────────────────────┘
+                       ↓
+┌─────────────────────────────────────────────────────┐
+│              APLICACIÓN DEL PARCHE                   │
+│  PR automático en GitHub  ·  Notificación al equipo  │
+└─────────────────────────────────────────────────────┘</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta-box">
+        <div class="cta-title">¿Por dónde empezamos?</div>
+        <div class="cta-desc">Selecciona los módulos de arriba que te interesan y dime qué quieres construir primero. Podemos empezar desde lo más simple (el monitor de CVEs) hasta el sistema completo.</div>
+        <button class="cta-btn" onclick="mostrarSeleccion()">Ver mi selección →</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- Selection summary panel -->
+<div id="selection-summary">
+  <button class="sum-close" onclick="cerrarPanel()">×</button>
+  <div class="sum-title">✓ Módulos seleccionados</div>
+  <div id="sum-list"></div>
+  <div class="sum-action">Dile a Claude cuál construir primero.</div>
+</div>
+
+<script>
+  // Toggle sections
+  function toggle(header) {
+    const section = header.parentElement;
+    section.classList.toggle('open');
+  }
+
+  // Open first section by default
+  document.querySelector('.section .section-header').click();
+
+  // Active nav
+  const sections = document.querySelectorAll('.section');
+  const navSteps = document.querySelectorAll('.nav-step');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navSteps.forEach(s => {
+          s.classList.toggle('active', s.getAttribute('href') === '#' + id);
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+
+  sections.forEach(s => observer.observe(s));
+
+  // Module selection
+  const selected = new Set();
+
+  function selectModule(card, name) {
+    if (card.classList.contains('selected')) {
+      card.classList.remove('selected');
+      selected.delete(name);
+    } else {
+      card.classList.add('selected');
+      selected.add(name);
+    }
+    updateSummary();
+  }
+
+  function updateSummary() {
+    const sumList = document.getElementById('sum-list');
+    const panel = document.getElementById('selection-summary');
+    if (selected.size === 0) {
+      panel.style.display = 'none';
+      return;
+    }
+    panel.style.display = 'block';
+    sumList.innerHTML = [...selected].map(name =>
+      `<div class="sum-item">${name}</div>`
+    ).join('');
+  }
+
+  function mostrarSeleccion() {
+    updateSummary();
+    if (selected.size === 0) {
+      alert('Selecciona al menos un módulo arriba haciendo click en las tarjetas.');
+    }
+  }
+
+  function cerrarPanel() {
+    document.getElementById('selection-summary').style.display = 'none';
+  }
+
+  // Smooth scroll for nav
+  document.querySelectorAll('.nav-step').forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (!target.classList.contains('open')) {
+          target.querySelector('.section-header').click();
+        }
+      }
+    });
+  });
+
+  // Animate risk bars on scroll
+  const riskFills = document.querySelectorAll('.risk-fill');
+  const riskObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.width = entry.target.style.width;
+      }
+    });
+  });
+  riskFills.forEach(el => riskObserver.observe(el));
+</script>
+</body>
+</html>
